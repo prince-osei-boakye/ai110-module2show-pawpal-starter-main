@@ -1,0 +1,72 @@
+classDiagram
+    class Task {
+        +str description
+        +int duration_minutes
+        +str frequency
+        +bool completed
+        +str start_time
+        +int start_minutes
+        +date due_date
+        +mark_complete()
+        +reset()
+        +is_due_today() bool
+        +next_occurrence() Task
+    }
+
+    class Pet {
+        +str name
+        +str species
+        +list~Task~ tasks
+        +add_task(task)
+        +get_tasks() list
+        +get_pending_tasks() list
+    }
+
+    class Owner {
+        +str name
+        +int available_minutes
+        +list~Pet~ pets
+        +add_pet(pet)
+        +get_available_time() int
+        +get_all_tasks() list
+        +get_all_pending_tasks() list
+    }
+
+    class DailyPlan {
+        +list scheduled_items
+        +list skipped_items
+        +int total_duration
+        +add_item(pet, task, reason)
+        +skip_item(pet, task, reason)
+        +display() str
+        +get_summary() dict
+    }
+
+    class Scheduler {
+        +Owner owner
+        +prioritize_tasks() list
+        +sort_by_time() list
+        +generate_schedule() DailyPlan
+        +explain_plan(plan) DailyPlan
+        +get_tasks_by_pet() dict
+        +mark_task_complete(pet, task) Task
+        +filter_by_pet(pet_name) list
+        +filter_by_status(completed) list
+        +detect_conflicts() list
+    }
+
+    class CONSTANTS {
+        <<module>>
+        VALID_FREQUENCIES
+        FREQUENCY_ORDER
+        FREQUENCY_DAYS
+    }
+
+    Owner "1" *-- "0..*" Pet    : owns
+    Pet   "1" *-- "0..*" Task   : owns
+    Scheduler "1" --> "1" Owner : reads
+    Scheduler ..> DailyPlan     : creates
+    Scheduler ..> CONSTANTS     : uses
+    Task      ..> CONSTANTS     : uses
+    DailyPlan ..> Pet           : references
+    DailyPlan ..> Task          : references
